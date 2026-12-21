@@ -62,7 +62,7 @@ public class RedShooting extends OpMode {
     private final Pose startPos        = p.of(55.3746150797935, 7.543121270797912, 90);
     private final Pose flower1Pos      = p.of(8.833347799789962, 46.633999733469594, 180);
     private final Pose backwards       = p.of(15.706874904920113, 46.64722569144548, 180);
-    private final Pose shootPos2       = p.of(60.50335731698041, 131.48661413144825, 90);
+    private final Pose shootPos2       = p.of(60.50335731698041, 131.48661413144825, 270);
     private final Pose preFlower2      = p.of(56.94809178491334, 124.61308160139687, 90);
     private final Pose flower2         = p.of(46.75629225687766, 131.9738697071171, 90);
     private final Pose garden          = p.of(8.83334779978997, 7.539185490440447, 180);

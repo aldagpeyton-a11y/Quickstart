@@ -58,7 +58,7 @@ public class RedShootingAway extends OpMode {
 
     private final PoseFactory p = PoseFactory.degrees();
 
-    private final Pose startPos        = p.of(62.041658832799214, 133.85046659881746, 90);
+    private final Pose startPos        = p.of(62.041658832799214, 133.85046659881746, 270);
     private final Pose preFlower1      = p.of(46.87248321993263, 123.658672495703, 90);
     private final Pose flower1Pos      = p.of(46.87248321993263, 131.8088544529287, 90);
     private final Pose shootPos2       = p.of(55.48351494870589, 9.743591385271081, 90);

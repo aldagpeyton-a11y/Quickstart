@@ -62,7 +62,7 @@ public class BlueShooting extends OpMode {
     private final Pose startPos   = p.of(85.95000281405808, 133.97560868191354, 270);
     private final Pose flower1Pos = p.of(131.45754050250028, 94.39353886321557, 0);
     private final Pose backwards  = p.of(123.87293642130328, 94.1565240543691, 0);
-    private final Pose shootPos2  = p.of(80.49856456200679, 9.367326985651484, 270);
+    private final Pose shootPos2  = p.of(80.49856456200679, 9.367326985651484, 90);
     private final Pose preFlower2 = p.of(94.24561877226708, 17.18893502585249, 270);
     private final Pose flower2    = p.of(94.76573852078997, 9.179266666048099, 270);
     private final Pose garden     = p.of(132.44919440494706, 133.94943072448422, 90);

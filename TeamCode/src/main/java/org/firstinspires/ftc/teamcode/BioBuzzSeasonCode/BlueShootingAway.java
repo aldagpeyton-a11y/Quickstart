@@ -58,7 +58,7 @@ public class BlueShootingAway extends OpMode {
 
     private final PoseFactory p = PoseFactory.degrees();
 
-    private final Pose startPos        = p.of(79.57296450054221, 7.37034024185871, 270);
+    private final Pose startPos        = p.of(79.57296450054221, 7.37034024185871, 90);
     private final Pose preFlower1      = p.of(94.97915492225528, 17.79916542858335, 270);
     private final Pose flower1Pos      = p.of(94.68393070853531, 9.45869622158645, 270);
     private final Pose shootPos2       = p.of(86.09200555235893, 131.8787220135406, 270);
