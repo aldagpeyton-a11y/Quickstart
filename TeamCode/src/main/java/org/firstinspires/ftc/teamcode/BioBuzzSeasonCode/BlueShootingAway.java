@@ -9,7 +9,6 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -21,12 +20,10 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class BlueShootingAway extends OpMode {
     private Follower follower;
     private ElapsedTime pathTimer, opModeTimer;
-    private DcMotor Fly_W;
+    private FlyWheelFunction flywheel;
     private Servo Stopper;
     private DcMotor Intake;
     private Servo Flower_A;
-    double ticksPerRev;
-    double FlyWSpeed;
 
     // --------- shooting sequence set up -------------
     public boolean shotsTriggered = false;
@@ -97,10 +94,10 @@ public class BlueShootingAway extends OpMode {
     public void statePathUpdate() {
         switch (pathState) {
             case SHOOT_PRELOAD:
-                if (!follower.isBusy() && pathTimer.seconds() > 1.5) {
+                if (!follower.isBusy() && pathTimer.seconds() > 15) {
                     Stopper.setPosition(stopper_open);
                     Intake.setPower(1);
-                    if (pathTimer.seconds() > 3.5) {
+                    if (pathTimer.seconds() > 18.5) {
                         Stopper.setPosition(stopper_block);
                         Intake.setPower(0);
                         Flower_A.setPosition(intake_flower_armPos);
@@ -119,6 +116,7 @@ public class BlueShootingAway extends OpMode {
 
             case DRIVE_PREFLOWER1_FLOWER1:
                 if (!follower.isBusy()) {
+                    pathTimer.reset();
                     setPathState(PathState.INTAKE_FLOWER_1);
                 }
                 break;
@@ -135,6 +133,7 @@ public class BlueShootingAway extends OpMode {
             case DRIVE_FLOWER1_SHOOTPOS2:
                 Stopper.setPosition(stopper_open);
                 if (!follower.isBusy()) {
+                    pathTimer.reset();
                     setPathState(PathState.SHOOT_LOAD_2);
                 }
                 break;
@@ -151,6 +150,7 @@ public class BlueShootingAway extends OpMode {
 
             case DRIVE_SHOOTPOS2_FLOWER2:
                 if (!follower.isBusy()) {
+                    pathTimer.reset();
                     setPathState(PathState.INTAKE_FLOWER_2);
                 }
                 break;
@@ -168,6 +168,7 @@ public class BlueShootingAway extends OpMode {
             case DRIVE_FLOWER2_SHOOTPOS2:
                 Stopper.setPosition(stopper_open);
                 if (!follower.isBusy()) {
+                    pathTimer.reset();
                     setPathState(PathState.SHOOT_LOAD_3);
                 }
                 break;
@@ -185,6 +186,7 @@ public class BlueShootingAway extends OpMode {
             case DRIVE_SHOOTPOS2_GARDEN:
                 Flower_A.setPosition(0.48);
                 if (!follower.isBusy()) {
+                    pathTimer.reset();
                     setPathState(PathState.INTAKE_GARDEN);
                 }
                 break;
@@ -230,14 +232,10 @@ public class BlueShootingAway extends OpMode {
 
         follower = Constants.create(hardwareMap);
 
-        // DC motor code
-        Fly_W = hardwareMap.get(DcMotor.class, "Fly_W");
-        Fly_W.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        ticksPerRev = Fly_W.getMotorType().getTicksPerRev();
-        Fly_W.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        Fly_W.setDirection(DcMotorSimple.Direction.FORWARD);
+        // Initialize flywheel using FlyWheelFunction
+        flywheel = new FlyWheelFunction(hardwareMap);
 
-        // Servo init
+        // Servo and intake init
         init(hardwareMap);
         buildPaths();
         follower.setPose(startPos);
@@ -256,12 +254,18 @@ public class BlueShootingAway extends OpMode {
         follower.update();
         statePathUpdate();
 
-        telemetry.addData("path state", pathState.toString());
-        telemetry.addData("x", follower.pose().x());
-        telemetry.addData("y", follower.pose().y());
-        telemetry.addData("heading", Math.toDegrees(follower.pose().heading()));
-        telemetry.addData("Path time", pathTimer.seconds());
-        FlyWSpeed = 1700;
-        ((DcMotorEx) Fly_W).setVelocity(FlyWSpeed);
+        // Runs at defaultTargetSpeed = 1685
+        flywheel.run();
+
+        telemetry.addData("Path State", pathState);
+        telemetry.addData("Position (X, Y)", String.format("%.2f, %.2f", follower.pose().x(), follower.pose().y()));
+        telemetry.addData("Heading (deg)", String.format("%.1f", Math.toDegrees(follower.pose().heading())));
+        telemetry.addData("Path Time", String.format("%.2f", pathTimer.seconds()));
+        telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
+    }
+
+    @Override
+    public void stop() {
+        flywheel.stop();
     }
 }

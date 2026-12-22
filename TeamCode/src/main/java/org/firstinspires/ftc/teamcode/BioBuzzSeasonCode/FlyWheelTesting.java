@@ -31,7 +31,7 @@ public class FlyWheelTesting extends LinearOpMode {
 
         // Put initialization blocks here.
         FFGain = 0.65;
-        Target_speed = 1700;
+        Target_speed = 1685;
         FFmin = 0.01;
         p_gain = 0.01;
         waitForStart();

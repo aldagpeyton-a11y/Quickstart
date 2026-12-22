@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.BioBuzzSeasonCode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -103,7 +103,7 @@ public class _20262027BlockCode extends LinearOpMode {
         Fly_W_Speed = 0;
         DriveSpeedSlow = 0.4;
         DriveSpeedFast = 1;
-        Fly_W_setpoint = 1700;
+        Fly_W_setpoint = 1685;
         DriveSpeedMultiplier = DriveSpeedFast;
         FFmin = 0.01;
         FFGain = 0.65;
@@ -152,6 +152,16 @@ public class _20262027BlockCode extends LinearOpMode {
                     Intake.setPower(0);
                 }
             }
+            /*
+            if  (gamepad1.xWasPressed() && Stopper.getPosition() == 0.502) {
+                if (Intake.getPower() == 0) {
+                    Intake.setPower(0.9);
+                }else {
+                    Intake.setPower(0);
+                }
+            }
+            */
+
             if (gamepad1.yWasPressed()) {
                 if (Stopper.getPosition() == 0) {
                     Stopper.setPosition(0.502);
