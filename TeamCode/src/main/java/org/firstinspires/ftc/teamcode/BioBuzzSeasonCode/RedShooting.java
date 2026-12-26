@@ -267,6 +267,15 @@ public class RedShooting extends OpMode {
     @Override
     public void loop() {
         follower.update();
+
+        //emergency park
+        if (opModeTimer.seconds() > 28.0 && pathState != RedShooting.PathState.DRIVE_GARDEN_PARK) {
+            Intake.setPower(0);
+            Stopper.setPosition(stopper_block);
+            Path emergencyPark = line(follower.pose(), park).linear(follower.pose(), park);
+            follower.follow(emergencyPark);
+            setPathState(RedShooting.PathState.DRIVE_GARDEN_PARK);
+        }
         statePathUpdate();
 
         // Run flywheel using custom FeedForward + P controller
@@ -278,6 +287,7 @@ public class RedShooting extends OpMode {
         telemetry.addData("heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Path time", pathTimer.seconds());
         telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
+        telemetry.addData("opModeTimer", String.format("%.2f", opModeTimer.seconds()));
     }
 
     @Override

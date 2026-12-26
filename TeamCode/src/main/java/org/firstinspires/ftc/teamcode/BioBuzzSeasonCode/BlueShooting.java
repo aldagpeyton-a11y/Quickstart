@@ -263,6 +263,15 @@ public class BlueShooting extends OpMode {
     @Override
     public void loop() {
         follower.update();
+
+        //emergency park
+        if (opModeTimer.seconds() > 28.0 && pathState != PathState.DRIVE_GARDEN_PARK) {
+            Intake.setPower(0);
+            Stopper.setPosition(stopper_block);
+            Path emergencyPark = line(follower.pose(), park).linear(follower.pose(), park);
+            follower.follow(emergencyPark);
+            setPathState(PathState.DRIVE_GARDEN_PARK);
+        }
         statePathUpdate();
 
         // Runs at defaultTargetSpeed = 1685
@@ -273,6 +282,7 @@ public class BlueShooting extends OpMode {
         telemetry.addData("Heading (deg)", String.format("%.1f", Math.toDegrees(follower.pose().heading())));
         telemetry.addData("Path Time", String.format("%.2f", pathTimer.seconds()));
         telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
+        telemetry.addData("opModeTimer", String.format("%.2f", opModeTimer.seconds()));
     }
 
     @Override
