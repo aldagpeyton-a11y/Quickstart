@@ -272,6 +272,7 @@ public class RedShootingAway extends OpMode {
         telemetry.addData("Path Time", String.format("%.2f", pathTimer.seconds()));
         telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
         telemetry.addData("opModeTimer", String.format("%.2f", opModeTimer.seconds()));
+        //Hi
     }
 
     @Override
