@@ -18,7 +18,7 @@ public class TurretFunction {
     private double goalx = 0;
     private double lastError = 0;
     private double angleTolerage = 0.02;
-    private final double MAX_POWER = 0.6;
+    private final double MAX_POWER = 0.4;
     private double power = 0;
 
     // Encoder Safety
