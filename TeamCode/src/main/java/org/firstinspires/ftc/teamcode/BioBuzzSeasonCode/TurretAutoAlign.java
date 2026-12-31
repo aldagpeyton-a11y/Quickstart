@@ -89,6 +89,7 @@ public class TurretAutoAlign extends OpMode {
         telemetry.addData("Tuning P", "%.5f (D-Pad L/R)", turret.getkP());
         telemetry.addData("Tuning D", "%.5f (D-Pad U/D)", turret.getkD());
         telemetry.addData("Step Size", "%.5f (B Button)", stepSizes[stepIndex]);
+        telemetry.addData("Last Error (deg)", "%.2f", turret.getLastError());
         telemetry.update();
     }
 

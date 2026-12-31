@@ -13,18 +13,18 @@ import java.util.List;
 public class TurretFunction {
     private DcMotorEx Turret;
 
-    private double kP = 0.0001;
-    private double kD = 0.00000;
+    private double kP = 0.05010;
+    private double kD = 0.00700;
     private double goalx = 0;
     private double lastError = 0;
-    private double angleTolerage = 0.02;
-    private final double MAX_POWER = 0.4;
+    private double angleTolerage = 2;
+    private final double MAX_POWER = 1;
     private double power = 0;
 
     // Encoder Safety
     private final int TICKS_PER_TURRET_360 = 1000;
-    private final int MAX_TICKS = 600;
-    private final int MIN_TICKS = -600;
+    private final int MAX_TICKS = 458;
+    private final int MIN_TICKS = -458;
     private final double UNWIND_POWER = 0.4;
     private final int UNWIND_TOLERANCE = 15;
     private boolean isUnwinding = false;
@@ -60,6 +60,10 @@ public class TurretFunction {
 
     public int getTurretTicks() {
         return Turret.getCurrentPosition();
+    }
+
+    public double getLastError () {
+        return lastError;
     }
 
     public void update(LLResult result) {

@@ -45,3 +45,34 @@ public class FlyWheelFunction {
         return flyWheel.getVelocity();
     }
 }
+
+/*
+add this below your extends OpMode
+private FlyWheelFunction flywheel;
+private int FlyW_On = 0;
+ */
+
+/*
+inside your init add
+flywheel = new FlyWheelFunction(hardwareMap);
+ */
+
+/*
+inside your loop add
+if (gamepad1.bWasPressed()) {
+    if (FlyW_On == 0) {
+        FlyW_On = 1;
+    } else {
+        FlyW_On = 0;
+    }
+}
+
+if (FlyW_On == 1) {
+    flywheel.run();
+} else {
+    flywheel.stop();
+}
+
+telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
+telemetry.addData("Flywheel On", FlyW_On == 1);
+ */

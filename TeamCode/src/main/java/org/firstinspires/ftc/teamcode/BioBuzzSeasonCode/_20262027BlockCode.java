@@ -176,11 +176,7 @@ public class _20262027BlockCode extends LinearOpMode {
                     Flower_A.setPosition(0.48);
                 }
             }
-            if (gamepad2.right_stick_x > 0.2) {
-                Turret.setTargetPosition((int) (Turret.getCurrentPosition() + 0.1));
-            } else if (gamepad2.right_stick_x < -0.2) {
-                Turret.setTargetPosition((int) (Turret.getCurrentPosition() - 0.1));
-            }
+
             telemetry.addData("Servo Position", Stopper.getPosition());
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
             // Note: pushing stick forward gives negative value

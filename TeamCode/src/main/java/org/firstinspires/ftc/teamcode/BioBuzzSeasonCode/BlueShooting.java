@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Mechanisms.PedropathingFunction;
 
 @Autonomous(name = "BlueShooting")
 public class BlueShooting extends OpMode {
@@ -263,6 +264,8 @@ public class BlueShooting extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        PedropathingFunction.lastAutoPose = follower.pose();
+
 
         //emergency park
         if (opModeTimer.seconds() > 28.0 && pathState != PathState.DRIVE_GARDEN_PARK) {
