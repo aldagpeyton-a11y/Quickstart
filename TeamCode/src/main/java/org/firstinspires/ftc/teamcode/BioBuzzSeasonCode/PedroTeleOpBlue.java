@@ -19,11 +19,11 @@ public class PedroTeleOpBlue extends OpMode {
     private MecanumDrive drive;
     private FlyWheelFunction flywheel;
     private PedropathingFunction pedro;
+    private TurretFunction turret = new TurretFunction();
 
     private int FlyW_On = 0;
     private DcMotor Intake;
     private Servo Stopper;
-    private DcMotor Turret;
     private Servo Flower_A;
     double Intake_Amps = 0;
     String Stopper_status = "";
@@ -41,10 +41,12 @@ public class PedroTeleOpBlue extends OpMode {
         Pose fallbackStart = PoseFactory.degrees().of(132.68619836395106, 50.51894857895432, 270);
         pedro = new PedropathingFunction(hardwareMap, fallbackStart);
 
+        turret.init(hardwareMap);
+
+
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         Intake.setDirection(DcMotorSimple.Direction.REVERSE); // Matches your BlueShooting / BlockCode direction
         Stopper = hardwareMap.get(Servo.class, "Stopper");
-        Turret = hardwareMap.get(DcMotor.class, "Turret");
         Flower_A = hardwareMap.get(Servo.class, "Flower_A");
     }
 
@@ -57,6 +59,7 @@ public class PedroTeleOpBlue extends OpMode {
     @Override
     public void loop() {
         pedro.update();
+        turret.holdZero();
 
         if (gamepad1.rightBumperWasPressed()) {
             drive.toggleSpeed();
@@ -188,6 +191,7 @@ public class PedroTeleOpBlue extends OpMode {
         telemetry.addData("Auto Driving", pedro.isAutoDriving());
         telemetry.addData("Auto Feed Timer", autoFeeding ? String.format("%.2f / 3.0s", autoFeedTimer.seconds()) : "Off");
         telemetry.addData("Pose (X, Y)", String.format("%.1f, %.1f", pedro.getPose().x(), pedro.getPose().y()));
+        telemetry.addData("Turret Ticks", turret.getTurretTicks());
         telemetry.update();
     }
 

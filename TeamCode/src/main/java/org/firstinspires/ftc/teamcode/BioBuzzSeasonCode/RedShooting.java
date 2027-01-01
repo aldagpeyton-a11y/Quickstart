@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.PedropathingFunction;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "RedShooting")
@@ -24,6 +25,7 @@ public class RedShooting extends OpMode {
     private Servo Stopper;
     private DcMotor Intake;
     private Servo Flower_A;
+    private TurretFunction turret = new TurretFunction();
 
     // --------- shooting sequence set up -------------
     public boolean shotsTriggered = false;
@@ -57,11 +59,11 @@ public class RedShooting extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
 
     private final Pose startPos        = p.of(55.3746150797935, 7.543121270797912, 90);
-    private final Pose flower1Pos      = p.of(11.809518977026165, 47.27012871018599, 180);
+    private final Pose flower1Pos      = p.of(14.309518977026165, 47.27012871018599, 180);
     private final Pose backwards       = p.of(15.706874904920113, 46.64722569144548, 180);
     private final Pose shootPos2       = p.of(60.50335731698041, 131.48661413144825, 270);
     private final Pose preFlower2      = p.of(56.94809178491334, 124.61308160139687, 90);
-    private final Pose flower2         = p.of(46.75629225687766, 131.9738697071171, 90);
+    private final Pose flower2         = p.of(46.75629225687766, 130.9738697071171, 90);
     private final Pose garden          = p.of(8.83334779978997, 7.539185490440447, 180);
     private final Pose park            = p.of(8.35930733225454, 93.33985912380503, 180);
     private final Pose shootPos1       = p.of(56, 8, 90);
@@ -115,6 +117,7 @@ public class RedShooting extends OpMode {
             case DRIVE_STARTPOS_FLOWER1:
                 if (!follower.isBusy()) {
                     pathTimer.reset();
+                    Intake.setPower(1);
                     setPathState(PathState.INTAKE_FLOWER_1);
                 }
                 break;
@@ -256,6 +259,10 @@ public class RedShooting extends OpMode {
         Flower_A = hardwareMap.get(Servo.class, "Flower_A");
         Stopper = hardwareMap.get(Servo.class, "Stopper");
         Flower_A.setPosition(0.48);
+
+        //Makes the Turret 0
+        TurretFunction.lastAutoTicks = 0;
+        turret.init(hardwareMap);
     }
 
     @Override
@@ -267,6 +274,8 @@ public class RedShooting extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        PedropathingFunction.lastAutoPose = follower.pose();
+
 
         //emergency park
         if (opModeTimer.seconds() > 28.0 && pathState != RedShooting.PathState.DRIVE_GARDEN_PARK) {
@@ -280,6 +289,8 @@ public class RedShooting extends OpMode {
 
         // Run flywheel using custom FeedForward + P controller
         flywheel.run(1685);
+
+        turret.holdZero();
 
         telemetry.addData("path state", pathState.toString());
         telemetry.addData("x", follower.pose().x());

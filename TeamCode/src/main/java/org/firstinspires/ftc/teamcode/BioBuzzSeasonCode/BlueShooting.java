@@ -25,6 +25,7 @@ public class BlueShooting extends OpMode {
     private Servo Stopper;
     private DcMotor Intake;
     private Servo Flower_A;
+    private TurretFunction turret = new TurretFunction();
 
     // --------- shooting sequence set up -------------
     public boolean shotsTriggered = false;
@@ -253,6 +254,10 @@ public class BlueShooting extends OpMode {
         follower.setPose(startPos);
         Flower_A = hardwareMap.get(Servo.class, "Flower_A");
         Stopper = hardwareMap.get(Servo.class, "Stopper");
+
+        //Makes the Turret 0
+        TurretFunction.lastAutoTicks = 0;
+        turret.init(hardwareMap);
     }
 
     @Override
@@ -279,6 +284,8 @@ public class BlueShooting extends OpMode {
 
         // Runs at defaultTargetSpeed = 1685
         flywheel.run();
+
+        turret.holdZero();
 
         telemetry.addData("Path State", pathState);
         telemetry.addData("Position (X, Y)", String.format("%.2f, %.2f", follower.pose().x(), follower.pose().y()));

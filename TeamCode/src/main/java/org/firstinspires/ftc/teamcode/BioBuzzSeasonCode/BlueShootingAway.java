@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.PedropathingFunction;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "BlueShootingAway")
@@ -24,6 +25,7 @@ public class BlueShootingAway extends OpMode {
     private Servo Stopper;
     private DcMotor Intake;
     private Servo Flower_A;
+    private TurretFunction turret = new TurretFunction();
 
     // --------- shooting sequence set up -------------
     public boolean shotsTriggered = false;
@@ -241,6 +243,10 @@ public class BlueShootingAway extends OpMode {
         follower.setPose(startPos);
         Flower_A = hardwareMap.get(Servo.class, "Flower_A");
         Stopper = hardwareMap.get(Servo.class, "Stopper");
+
+        //Makes the Turret 0
+        TurretFunction.lastAutoTicks = 0;
+        turret.init(hardwareMap);
     }
 
     @Override
@@ -252,6 +258,8 @@ public class BlueShootingAway extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        PedropathingFunction.lastAutoPose = follower.pose();
+
 
         //emergency park
         if (opModeTimer.seconds() > 28.0 && pathState != BlueShootingAway.PathState.DRIVE_GARDEN_PARK) {
@@ -265,6 +273,8 @@ public class BlueShootingAway extends OpMode {
 
         // Runs at defaultTargetSpeed = 1685
         flywheel.run();
+
+        turret.holdZero();
 
         telemetry.addData("Path State", pathState);
         telemetry.addData("Position (X, Y)", String.format("%.2f, %.2f", follower.pose().x(), follower.pose().y()));

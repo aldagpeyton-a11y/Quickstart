@@ -62,7 +62,23 @@ public class TurretFunction {
     }
 
     public int getTurretTicks() {
-        return Turret.getCurrentPosition();
+        return Turret.getCurrentPosition() + tickOffset;
+    }
+
+    //Holds teh turret at 0 ticks during Autonomous without needing the limelight
+    public void holdZero() {
+        int currentTicks = getTurretTicks();
+        lastAutoTicks = currentTicks; // Keep static variable updated for TeleOp
+
+        int error = 0 - currentTicks;
+
+        if (Math.abs(error) <= UNWIND_TOLERANCE) {
+            Turret.setPower(0);
+        } else {
+            // Proportional hold back to 0 ticks, capped at UNWIND_POWER (0.4)
+            double holdPower = Range.clip(error * 0.005, -UNWIND_POWER, UNWIND_POWER);
+            Turret.setPower(holdPower);
+        }
     }
 
     public double getLastError () {
@@ -200,4 +216,32 @@ Only in autos add this
         turret.init(hardwareMap);
         // ... rest of your auto init
     }
+ */
+
+/*
+To just make the turret stay and hold at 0 ticks throughout the auto add
+private TurretFuncion turret = new TurretFunction(); bellow extends opmode
+
+Inide init add
+TurretFunction.lastAutoTicks = 0;
+turret.init(hardwareMap);
+
+Inside loop add
+turret.holdZero();
+
+ */
+
+/*
+To make a teleop just hold the turret at 0 add
+// 1. At the top of your TeleOp class (replaces `private DcMotor Turret;`)
+private TurretFunction turret = new TurretFunction();
+
+// 2. Inside init() (replaces `Turret = hardwareMap.get(DcMotor.class, "Turret");`)
+turret.init(hardwareMap);
+
+// 3. Inside loop() (runs every cycle to return to 0 and hold it there)
+turret.holdZero();
+
+// 4. Optional telemetry inside loop()
+telemetry.addData("Turret Ticks", turret.getTurretTicks());
  */
