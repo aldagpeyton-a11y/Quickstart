@@ -23,17 +23,20 @@ public class TurretFunction {
 
     // Encoder Safety
     private final int TICKS_PER_TURRET_360 = 1000;
-    private final int MAX_TICKS = 458;
-    private final int MIN_TICKS = -458;
+    private final int MAX_TICKS = 458; // 90 degrees from 0 point
+    private final int MIN_TICKS = -458; // calculated from 28 * motor gear box * gear ratio(if have one)
     private final double UNWIND_POWER = 0.4;
     private final int UNWIND_TOLERANCE = 15;
     private boolean isUnwinding = false;
     private int unwindTarget = 0;
+    public static int lastAutoTicks = 0;
+    private int tickOffset = 0;
 
     private final ElapsedTime timer = new ElapsedTime();
 
     public void init(HardwareMap hwMap) {
         Turret = hwMap.get(DcMotorEx.class, "Turret");
+        tickOffset = lastAutoTicks; // Inherit ending ticks from Auto (0 if TeleOp started standalone)
         Turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         Turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
@@ -70,14 +73,13 @@ public class TurretFunction {
         double deltaTime = timer.seconds();
         timer.reset();
 
-        int currentTicks = Turret.getCurrentPosition();
+        int currentTicks = getTurretTicks();
+        lastAutoTicks = currentTicks; // Keep static variable updated for TeleOp
+
         if (!isUnwinding) {
-            if (currentTicks >= MAX_TICKS) {
+            if (currentTicks >= MAX_TICKS || currentTicks <= MIN_TICKS) {
                 isUnwinding = true;
-                unwindTarget = currentTicks - TICKS_PER_TURRET_360;
-            } else if (currentTicks <= MIN_TICKS) {
-                isUnwinding = true;
-                unwindTarget = currentTicks + TICKS_PER_TURRET_360;
+                unwindTarget = 0; // Safely return to center (0 ticks) instead of overshooting MIN_TICKS
             }
         }
 
@@ -151,3 +153,51 @@ public class TurretFunction {
         lastError = error;
     }
 }
+
+/*
+After extends OpMode add
+ private Limelight3A limelight3A;
+    private TurretFunction turret = new TurretFunction();
+ */
+
+/*
+In init add
+limelight3A = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight3A.pipelineSwitch(0); // Change 0 to the pipeline slot with your AprilTag pipeline
+
+        turret.init(hardwareMap);
+ */
+
+/*
+In loop add
+LLResult result = limelight3A.getLatestResult();
+        turret.update(result);
+
+        boolean saw30 = false, saw31 = false, saw32 = false, saw33 = false;
+        if (result != null && result.isValid() && result.getFiducialResults() != null) {
+            for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
+                int id = fiducial.getFiducialId();
+                if (id == 30) saw30 = true;
+                else if (id == 31) saw31 = true;
+                else if (id == 32) saw32 = true;
+                else if (id == 33) saw33 = true;
+            }
+        }
+        if (saw30 && saw31 && saw32 && saw33) {
+            telemetry.addLine("All 4 Tags Detected (30, 31, 32, 33)");
+        } else {
+            telemetry.addData("Tags Seen", "30:%b 31:%b 32:%b 33:%b", saw30, saw31, saw32, saw33);
+        }
+        telemetry.addData("Turret Ticks", turret.getTurretTicks());
+        telemetry.addData("Last Error (deg)", "%.2f", turret.getLastError());
+ */
+
+/*
+Only in autos add this
+@Override
+    public void init() {
+        TurretFunction.lastAutoTicks = 0; // Fresh 0 at the start of Auto
+        turret.init(hardwareMap);
+        // ... rest of your auto init
+    }
+ */

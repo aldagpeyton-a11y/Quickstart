@@ -13,6 +13,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class PedropathingFunction {
     private Follower follower;
     private boolean isAutoDriving = false;
+    private Pose currentTarget = null;
+    private boolean justArrived = false;
 
     private final PoseFactory p = PoseFactory.degrees();
 
@@ -40,7 +42,9 @@ public class PedropathingFunction {
         Path dynamicPath = line(follower.pose(), targetPose)
                 .linear(follower.pose(), targetPose);
         follower.follow(dynamicPath);
+        currentTarget = targetPose;
         isAutoDriving = true;
+        justArrived = false;
     }
 
     // Call this when the driver moves the joysticks so manual control takes back over immediately
@@ -48,6 +52,8 @@ public class PedropathingFunction {
         if (isAutoDriving) {
             follower.stop();
             isAutoDriving = false;
+            justArrived = false;
+            currentTarget = null;
         }
     }
 
@@ -56,7 +62,18 @@ public class PedropathingFunction {
         follower.update();
         if (isAutoDriving && !follower.isBusy()) {
             isAutoDriving = false;
+            justArrived = true;
+        } else {
+            justArrived = false;
         }
+    }
+
+    public boolean justArrived() {
+        return justArrived;
+    }
+
+    public Pose getCurrentTarget() {
+        return currentTarget;
     }
 
     public boolean isAutoDriving() {
